@@ -1,12 +1,30 @@
 
 let catalogoPersiste = JSON.parse(localStorage.getItem("catalogoPersiste")) || []
+let catalogoInicial = [
+    { id: 1, nombre: "Te negro La Virginia", origen: "Argentina", presentacion: "25 saquitos", precio: 1500, stock: 15 },
+    { id: 2, nombre: "Te verde Taragüi", origen: "Argentina", presentacion: "25 saquitos", precio: 1850, stock: 25 },
+    { id: 3, nombre: "Te Earl Grey Twinings", origen: "Reino Unido", presentacion: "25 saquitos", precio: 6500, stock: 8 },
+    { id: 4, nombre: "Te rojo Pu-Erh Inti Zen", origen: "China", presentacion: "15 saquitos", precio: 4200, stock: 5 },
+    { id: 5, nombre: "TTe en hebras Chai Saint Gottard", origen: "India", presentacion: "50 gramos", precio: 3000, stock: 4 }
+]
+
+//Si el catalogo esta vacio hace una carga inicial
+catalogoPersiste = catalogoPersiste.length > 0 ? catalogoPersiste : catalogoInicial
+
 const msj = document.querySelector("#mensaje")
-const cargaMensaje = catalogoPersiste.length > 0 ? "Catalogo" : "Sin productos"
-msj.textContent = cargaMensaje
+const cargaMensaje = catalogoPersiste.length > 0 ? "Catalogo" : "Productos cargados"
+msj.textContent = "Cargando catálogo..."
+
+setTimeout(() => {
+    mostrarCatalogo(catalogoPersiste)
+    msj.textContent = cargaMensaje
+}, 2000)
+
+
 
 const contenedorCatalogo = document.getElementById("catalogo")
 const formCatalogo = document.getElementById("form-catalogo")
-mostrarCatalogo(catalogoPersiste)
+//mostrarCatalogo(catalogoPersiste)
 
 //Muestra el array 
 function mostrarCatalogo(catalogoPersiste) {
