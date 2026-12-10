@@ -1,5 +1,5 @@
 
-let catalogoPersiste = JSON.parse(localStorage.getItem("catalogoPersiste")) || []
+let catalogoPersiste = JSON.parse(localStorage.getItem("catalogoPersiste")) 
 let catalogoInicial = [
     { id: 1, nombre: "Te negro La Virginia", origen: "Argentina", presentacion: "25 saquitos", precio: 1500, stock: 15 },
     { id: 2, nombre: "Te verde Taragüi", origen: "Argentina", presentacion: "25 saquitos", precio: 1850, stock: 25 },
@@ -8,23 +8,40 @@ let catalogoInicial = [
     { id: 5, nombre: "TTe en hebras Chai Saint Gottard", origen: "India", presentacion: "50 gramos", precio: 3000, stock: 4 }
 ]
 
-//Si el catalogo esta vacio hace una carga inicial
-catalogoPersiste = catalogoPersiste.length > 0 ? catalogoPersiste : catalogoInicial
+function esperar(milisegundos) {
+    return new Promise(resolve => setTimeout(resolve, milisegundos))
+}
 
-const msj = document.querySelector("#mensaje")
-const cargaMensaje = catalogoPersiste.length > 0 ? "Catalogo" : "Productos cargados"
-msj.textContent = "Cargando catálogo..."
+async function cargarConEspera() {
+    const msj = document.querySelector("#mensaje")
+    msj.textContent = "Cargando..."
 
-setTimeout(() => {
-    mostrarCatalogo(catalogoPersiste)
-    msj.textContent = cargaMensaje
-}, 2000)
+    try {
+        // Esperamos 2 segundos
+        await esperar(3000)
+
+        msj.textContent = "Catalogo cargado"
+        catalogoPersiste = catalogoPersiste.length > 0 ? catalogoPersiste : catalogoInicial
+        mostrarCatalogo(catalogoPersiste)
 
 
+    // Para que dé error lo probé borrando el array manualmente desde Application    
+    } catch (error) {
+        const msj = document.querySelector("#mensaje")
+        msj.textContent = "Error al cargar el catalogo, se hará una carga inicial"
+        catalogoPersiste = catalogoInicial 
+    } finally {
+        catalogoPersiste = catalogoPersiste.length > 0 ? catalogoPersiste : catalogoInicial 
+        mostrarCatalogo(catalogoPersiste)
+    }
+
+}
+
+cargarConEspera()
 
 const contenedorCatalogo = document.getElementById("catalogo")
 const formCatalogo = document.getElementById("form-catalogo")
-//mostrarCatalogo(catalogoPersiste)
+
 
 //Muestra el array 
 function mostrarCatalogo(catalogoPersiste) {
@@ -57,9 +74,9 @@ formCatalogo.addEventListener("submit", (e) => {
         nuevoId++
     }
 
-    
     let datoSinDefinir
     let descuento = datoSinDefinir ?? "A considerar" // Se resolverá a futuro si aplica o no
+    
     const nuevoProducto = {
         id: nuevoId,
         nombre: document.getElementById("nombre").value.trim(),
@@ -69,10 +86,10 @@ formCatalogo.addEventListener("submit", (e) => {
         precio: Number(document.getElementById("precio").value),
         stock: Number(document.getElementById("stock").value)
     }
-    catalogoPersiste.push(nuevoProducto)
-    localStorage.setItem("catalogoPersiste", JSON.stringify(catalogoPersiste))
-    formCatalogo.reset()
-        
+        catalogoPersiste.push(nuevoProducto)
+        localStorage.setItem("catalogoPersiste", JSON.stringify(catalogoPersiste))
+        formCatalogo.reset()
+    
     //Destructuring para manejo de mensaje en DOM
     const msj = document.querySelector("#mensaje")
     const {id, nombre} = nuevoProducto
